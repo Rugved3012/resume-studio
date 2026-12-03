@@ -1,10 +1,38 @@
-# Resume Studio
+<h1 align="center">Resume Studio</h1>
 
-A full-stack "Build Your Resume" studio: split-screen editor with a live, paginated A4/Letter canvas, five templates, a theme customizer, an AI co-pilot (ATS scanner, job-description matcher, bullet rewriter, cover letters), and vector-PDF / DOCX / JSON export.
+<p align="center">
+  <b>Build a resume that gets past the ATS, with a live preview and an AI co-pilot.</b><br/>
+  Split-screen editor · five templates · ATS scoring · job-description matching · vector PDF and DOCX export
+</p>
+
+<p align="center">
+  <a href="https://resume-studio-flame.vercel.app"><img src="https://img.shields.io/badge/Live_demo-resume--studio-5b5bd6?style=for-the-badge&logo=vercel&logoColor=white" alt="Live demo" /></a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/React-18-20232A?style=flat-square&logo=react&logoColor=61DAFB" alt="React 18" />
+  <img src="https://img.shields.io/badge/TypeScript-5.6-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Vite-5-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/Node.js-22.13+-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js 22.13+" />
+  <img src="https://img.shields.io/badge/Claude_API-optional-D97757?style=flat-square&logo=anthropic&logoColor=white" alt="Claude API" />
+</p>
+
+<p align="center">
+  <a href="https://resume-studio-flame.vercel.app"><img src="docs/screenshot.png" alt="Resume Studio editor with a live, paginated resume preview" width="100%" /></a>
+</p>
+
+## Highlights
+
+- **What you see is what prints.** The preview, dashboard thumbnails and PDF all share one pagination engine, so the canvas matches the exported file page for page.
+- **AI co-pilot that works offline.** ATS scoring, keyword matching against a job description, bullet rewriting and cover letters run on a built-in heuristic engine. Add a Claude API key for deeper analysis.
+- **Five templates** with a design panel for fonts, accent color (with a WCAG contrast check), spacing and paper size, plus one-click "Fit to 1 page".
+- **Export** to vector PDF with selectable text, ATS-friendly DOCX, or JSON.
+- **Your data stays local.** Resumes live in the browser, with snapshots and 150 steps of undo.
 
 ## Quick start
 
-Requirements: Node.js 20.12 or later.
+Requirements: Node.js 22.13 or later (the API server uses the built-in `node:sqlite` module).
 
 ```powershell
 npm install
