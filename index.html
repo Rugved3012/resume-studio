@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Resume Studio — build ATS-ready resumes with live preview, five templates and an AI career co-pilot." />
+    <title>Resume Studio</title>
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('resume-studio:ui');
+          // Dark is the default; only an explicit "light" (or "system" on a light OS) opts out.
+          var parsed = raw ? JSON.parse(raw) : null;
+          var mode = parsed && parsed.version >= 2 ? parsed.state.themeMode : 'dark';
+          var dark = mode !== 'light' && (mode !== 'system' || window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) document.documentElement.classList.add('dark');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="print-root" aria-hidden="true"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

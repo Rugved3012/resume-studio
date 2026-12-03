@@ -1,0 +1,175 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  .dark {
+    color-scheme: dark;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-zinc-50 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  ::selection {
+    @apply bg-brand-500/25;
+  }
+}
+
+@layer components {
+  .scroll-thin {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(161 161 170 / 0.4) transparent;
+  }
+  .field-label {
+    @apply mb-1 block text-[11px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400;
+  }
+  .input-base {
+    @apply w-full rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-sm text-zinc-900 shadow-sm outline-none transition
+      placeholder:text-zinc-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20
+      dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-600;
+  }
+  .kbd {
+    @apply rounded border border-zinc-300 bg-zinc-100 px-1 font-mono text-[10px] text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300;
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * Rich text editor
+ * ------------------------------------------------------------------------ */
+.rte-content:empty::before {
+  content: attr(data-placeholder);
+  @apply pointer-events-none text-zinc-400 dark:text-zinc-600;
+}
+.rte-content p {
+  margin: 0;
+}
+.rte-content ul,
+.rte-content ol {
+  margin: 0.25em 0;
+  padding-left: 1.25em;
+}
+.rte-content ul {
+  list-style: disc;
+}
+.rte-content ol {
+  list-style: decimal;
+}
+.rte-content a {
+  @apply text-brand-600 underline dark:text-brand-400;
+}
+
+/* --------------------------------------------------------------------------
+ * Resume page rendering (shared by preview, measurement and print)
+ * ------------------------------------------------------------------------ */
+.rs-page {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
+  hyphens: manual;
+  overflow-wrap: break-word;
+}
+.rs-page h1,
+.rs-page h2,
+.rs-page h3,
+.rs-measure h1,
+.rs-measure h2,
+.rs-measure h3 {
+  font-size: inherit;
+}
+.rs-block {
+  display: flow-root;
+}
+.rs-rich p {
+  margin: 0;
+}
+.rs-rich p + p {
+  margin-top: 0.35em;
+}
+.rs-rich ul,
+.rs-rich ol {
+  margin: 0.15em 0 0;
+  padding-left: 1.15em;
+}
+.rs-rich ul {
+  list-style: disc;
+}
+.rs-rich ol {
+  list-style: decimal;
+}
+.rs-rich a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 0.5pt;
+  text-underline-offset: 1.5pt;
+}
+.rs-rich strong {
+  font-weight: 700;
+}
+
+.rs-interactive {
+  cursor: pointer;
+  border-radius: 2px;
+  transition: box-shadow 120ms ease, background-color 120ms ease;
+}
+.rs-interactive:hover {
+  box-shadow: 0 0 0 2px rgb(99 102 241 / 0.35);
+  background-color: rgb(99 102 241 / 0.04);
+}
+.rs-highlight {
+  box-shadow: 0 0 0 2px rgb(99 102 241 / 0.55);
+  background-color: rgb(99 102 241 / 0.06);
+}
+
+/* --------------------------------------------------------------------------
+ * Print / vector PDF
+ * ------------------------------------------------------------------------ */
+@media screen {
+  #print-root {
+    position: fixed;
+    left: -200vw;
+    top: 0;
+    pointer-events: none;
+  }
+}
+
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+  }
+  body > #root,
+  .rs-measure {
+    display: none !important;
+  }
+  #print-root {
+    position: static !important;
+    display: block !important;
+  }
+  #print-root .rs-page {
+    box-shadow: none !important;
+    margin: 0 !important;
+    break-after: page;
+    page-break-after: always;
+  }
+  #print-root > div > div:last-child .rs-page {
+    break-after: auto;
+    page-break-after: auto;
+  }
+  .rs-interactive,
+  .rs-highlight {
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+}
