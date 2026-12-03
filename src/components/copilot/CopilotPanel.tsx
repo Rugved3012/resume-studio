@@ -59,7 +59,7 @@ export function CopilotPanel({ resume }: { resume: Resume }) {
             ) : status.reachable ? (
               'Offline engine — no server credentials'
             ) : (
-              'Offline engine — API server not running'
+              'Running offline'
             )}
           </span>
         </div>
