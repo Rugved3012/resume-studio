@@ -19,6 +19,7 @@ import { IconButton, Kbd } from '@/components/ui/primitives';
 import { toast } from '@/components/ui/Toast';
 import { ExportMenu } from './ExportMenu';
 import { ThemeModeMenu } from './ThemeModeMenu';
+import { AccountButton } from '@/components/account/AccountButton';
 
 const TABS: Array<{ id: LeftTab; label: string; icon: JSX.Element }> = [
   { id: 'content', label: 'Content', icon: <PenLine className="h-3.5 w-3.5" /> },
@@ -97,6 +98,7 @@ function TopBar({ resume, onBack }: { resume: Resume; onBack: () => void }) {
       </IconButton>
       <ThemeModeMenu />
       <ExportMenu resume={resume} />
+      <AccountButton />
       <ShortcutsDialog open={shortcuts} onClose={() => setShortcuts(false)} />
     </header>
   );

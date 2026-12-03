@@ -11,6 +11,7 @@ import { Menu } from '@/components/ui/Menu';
 import { Button, EmptyState, Field, IconButton, TextArea, TextInput } from '@/components/ui/primitives';
 import { toast } from '@/components/ui/Toast';
 import { ThemeModeMenu } from '@/components/studio/ThemeModeMenu';
+import { AccountButton } from '@/components/account/AccountButton';
 import { NewResumeModal } from './NewResumeModal';
 import { ImportModal } from './ImportModal';
 import { ResumeThumbnail } from './ResumeThumbnail';
@@ -245,6 +246,7 @@ export function Dashboard() {
           <Button size="sm" variant="primary" icon={<Plus className="h-3.5 w-3.5" />} onClick={() => setNewOpen(true)}>
             New resume
           </Button>
+          <AccountButton />
         </div>
       </header>
 

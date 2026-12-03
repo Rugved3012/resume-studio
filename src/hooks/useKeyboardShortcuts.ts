@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { requestPdfExport } from '@/export/print';
-import { useStudioStore } from '@/store/studioStore';
+import { getActiveResume, useStudioStore } from '@/store/studioStore';
+import { ensureCanExport } from '@/store/authStore';
 import { toast } from '@/components/ui/Toast';
 
 /**
@@ -31,7 +32,8 @@ export function useKeyboardShortcuts(enabled: boolean): void {
       }
       if (key === 'p') {
         e.preventDefault();
-        requestPdfExport();
+        const active = getActiveResume();
+        if (active && ensureCanExport(active.templateId, 'pdf')) requestPdfExport();
         return;
       }
       if (key === 's') {

@@ -7,6 +7,7 @@ import { Toaster } from '@/components/ui/Toast';
 import { PrintRoot } from '@/components/print/PrintRoot';
 import { Dashboard } from '@/components/dashboard/Dashboard';
 import { Studio } from '@/components/studio/Studio';
+import { AccountModals } from '@/components/account/AccountModals';
 
 export default function App() {
   useThemeMode();
@@ -41,6 +42,7 @@ export default function App() {
         )}
       </div>
       <PrintRoot />
+      <AccountModals />
       <Toaster />
     </ErrorBoundary>
   );

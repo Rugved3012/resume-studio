@@ -12,6 +12,7 @@ import type {
   RewriteResult,
 } from '@/services/analysis/types';
 import type { Resume } from '@/types/resume';
+import { ApiError, isPro } from '@/store/authStore';
 
 /**
  * AI service facade. Every capability has two providers:
@@ -73,29 +74,37 @@ export async function getAiStatus(force = false): Promise<AiStatus> {
 async function postJson<T>(path: string, body: unknown): Promise<T> {
   const res = await fetchWithTimeout(path, {
     method: 'POST',
+    credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
   if (!res.ok) {
     let message = `Request failed (${res.status})`;
+    let code: string | undefined;
     try {
-      const err = (await res.json()) as { error?: string };
+      const err = (await res.json()) as { error?: string; code?: string };
       if (err.error) message = err.error;
+      code = err.code;
     } catch {
       /* non-JSON error body */
     }
-    throw new Error(message);
+    throw new ApiError(message, res.status, code);
   }
   return (await res.json()) as T;
 }
+
+const PRO_NOTICE = 'Claude-powered AI is a Pro feature, so these are offline-engine results. Upgrade for the AI review.';
 
 async function withFallback<T>(mode: AiMode, remote: () => Promise<T>, local: () => T): Promise<AiResponse<T>> {
   if (mode === 'heuristic') return { data: local() };
   const status = await getAiStatus();
   if (!status.llm) return { data: local() };
+  // The server enforces this too; checking first avoids a pointless round trip.
+  if (!isPro()) return { data: local(), notice: PRO_NOTICE };
   try {
     return { data: await remote() };
   } catch (e) {
+    if (e instanceof ApiError && (e.status === 401 || e.status === 402)) return { data: local(), notice: PRO_NOTICE };
     return { data: local(), notice: `AI service unavailable (${(e as Error).message}); used the offline engine instead.` };
   }
 }

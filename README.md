@@ -20,6 +20,46 @@ Every AI feature works offline using the built-in heuristic engine. To add Claud
 
 The Co-Pilot tab shows whether the LLM is connected. You can switch it off there with the **Use AI** toggle. If a remote call fails, the app falls back to the heuristic engine and tells you so.
 
+### Accounts and Pro subscription (Razorpay)
+
+Payments are **off by default**: with no Razorpay keys, every feature is free and there is no sign-in. Accounts and the paywall switch on once `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `RAZORPAY_PLAN_ID` are set in `.env`.
+
+| | Free | Pro (monthly) |
+|---|---|---|
+| Editor, 3 templates, PDF and JSON export, offline AI engine | ✓ | ✓ |
+| Creative Editorial and Academic CV templates (export) | | ✓ |
+| DOCX export | | ✓ |
+| Claude-powered Co-Pilot (`/api/ai/*`) | | ✓ |
+
+To set it up:
+
+1. Create a Razorpay account and switch the dashboard to **Test mode**.
+2. Go to **Account & Settings → API Keys**, generate a key pair, and put both values in `.env` as `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`.
+3. Go to **Subscriptions → Plans**, create a monthly plan, and copy its `plan_...` id into `RAZORPAY_PLAN_ID`.
+4. Once the app is deployed, go to **Account & Settings → Webhooks** and add `https://<your-domain>/api/billing/webhook`. Select the `subscription.*` events, choose a secret, and set it as `RAZORPAY_WEBHOOK_SECRET`. Webhooks keep renewals, failed payments and cancellations in sync.
+5. Test with Razorpay's test cards. To go live, finish KYC, then repeat steps 2–4 in Live mode.
+
+How it works:
+
+- **Accounts:** email and password; scrypt hashing. Sessions use an HttpOnly cookie, and only a hash of the token is stored.
+- **Storage:** a SQLite database built into Node (`node:sqlite`) at `DATABASE_PATH` (default `data/resume-studio.db`).
+- **Checkout:** Razorpay Checkout opens with a subscription. The server checks the payment signature, then re-reads the subscription from Razorpay before granting Pro. Webhooks are HMAC-verified and de-duplicated.
+- **Cancelling:** takes effect at the end of the paid cycle; the user keeps Pro until then.
+- **Enforcement:** Claude AI routes are enforced on the server. Premium templates and DOCX export are client-side gates, which a technical user could bypass. Resumes stay in the browser's localStorage either way.
+
+Note that the Claude Pro feature only does anything when `ANTHROPIC_API_KEY` is set on the server.
+
+## Deploying
+
+The paywall needs the Node API server and a persistent disk, so a static-only host isn't enough. Use a Node host such as Render, Railway or Fly.io:
+
+- Build: `npm install && npm run build`.
+- Serve `dist/` and run `npm run start:api` behind the same domain. `/api` must be same-origin, because cookies are same-site.
+- Mount a persistent disk and point `DATABASE_PATH` at it.
+- Set the `.env` variables in the host's dashboard. Never commit `.env`.
+- Set `TRUST_PROXY=1` when the app runs behind the host's proxy, so rate limits see real client IPs.
+- Razorpay requires Privacy Policy, Terms and Refund/Cancellation pages on the live site.
+
 ## Scripts
 
 | Script | What it does |
@@ -67,7 +107,10 @@ The Co-Pilot tab shows whether the LLM is connected. You can switch it off there
 ## Architecture
 
 ```
-server/            node:http API — /api/health, /api/ai/{rewrite,ats,jd-match,cover-letter}
+server/            node:http API — /api/health, /api/auth/*, /api/billing/*, /api/ai/*
+  db.ts            SQLite (node:sqlite): users, sessions, subscriptions, webhook events
+  auth.ts          sign-up/login, scrypt hashing, cookie sessions, rate limiting
+  billing.ts       Razorpay subscriptions, payment verification, webhooks, Pro entitlement
   llm.ts           Anthropic SDK client, structured JSON output, typed error mapping
   routes.ts        zod-validated handlers; LLM output re-validated and merged with heuristics
 src/

@@ -1,4 +1,5 @@
-import { Check, RotateCcw, ShieldCheck, Wand2 } from 'lucide-react';
+import { Check, Crown, RotateCcw, ShieldCheck, Wand2 } from 'lucide-react';
+import { PREMIUM_TEMPLATES, useIsPro } from '@/store/authStore';
 import { useStudioStore } from '@/store/studioStore';
 import { TEMPLATE_LIST, getTemplate } from '@/templates';
 import type { TemplateDefinition } from '@/templates/types';
@@ -138,6 +139,7 @@ function TemplateThumb({ t, accent }: { t: TemplateDefinition; accent: string })
 
 export function DesignPanel({ resume }: { resume: Resume }) {
   const setTemplate = useStudioStore((s) => s.setTemplate);
+  const pro = useIsPro();
   const updateTheme = useStudioStore((s) => s.updateTheme);
   const t = resume.theme;
   const ratio = contrastRatio(t.accentColor, '#ffffff');
@@ -168,6 +170,11 @@ export function DesignPanel({ resume }: { resume: Resume }) {
                 <div className="p-2">
                   <div className="flex items-center justify-between gap-1">
                     <span className="truncate text-xs font-semibold text-zinc-900 dark:text-zinc-100">{tpl.name}</span>
+                    {!pro && PREMIUM_TEMPLATES.has(tpl.id) && (
+                      <span className="ml-auto inline-flex shrink-0 items-center gap-0.5 rounded bg-amber-400/15 px-1 text-[9.5px] font-semibold text-amber-600 dark:text-amber-400" title="Preview free; export needs Pro">
+                        <Crown className="h-2.5 w-2.5" /> PRO
+                      </span>
+                    )}
                     {selected && <Check className="h-3.5 w-3.5 shrink-0 text-brand-600" />}
                   </div>
                   <div className="truncate text-[10.5px] text-zinc-500">{tpl.tagline}</div>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Cpu, FileText, Gauge, Sparkles, Target } from 'lucide-react';
+import { Crown, Cpu, FileText, Gauge, Sparkles, Target } from 'lucide-react';
+import { useAuthStore, useIsPro } from '@/store/authStore';
 import { getAiStatus, type AiStatus } from '@/services/ai/aiService';
 import { useUiStore } from '@/store/uiStore';
 import type { Resume } from '@/types/resume';
@@ -16,6 +17,8 @@ export function CopilotPanel({ resume }: { resume: Resume }) {
   const aiMode = useUiStore((s) => s.aiMode);
   const setAiMode = useUiStore((s) => s.setAiMode);
   const [status, setStatus] = useState<AiStatus | null>(null);
+  const pro = useIsPro();
+  const openUpgrade = useAuthStore((s) => s.openUpgrade);
 
   useEffect(() => {
     let alive = true;
@@ -31,23 +34,33 @@ export function CopilotPanel({ resume }: { resume: Resume }) {
     { id: 'letter', label: 'Cover Letter', icon: <FileText className="h-3.5 w-3.5" /> },
   ];
 
-  const llmLive = aiMode === 'auto' && status?.llm;
+  const lockedByPaywall = !!status?.llm && !pro;
+  const llmLive = aiMode === 'auto' && status?.llm && !lockedByPaywall;
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between rounded-lg border border-zinc-200 px-2.5 py-2 dark:border-zinc-800">
         <div className="flex items-center gap-2 text-[11px]">
-          {llmLive ? <Sparkles className="h-3.5 w-3.5 text-brand-500" /> : <Cpu className="h-3.5 w-3.5 text-zinc-400" />}
+          {llmLive ? <Sparkles className="h-3.5 w-3.5 text-brand-500" /> : lockedByPaywall ? <Crown className="h-3.5 w-3.5 text-amber-500" /> : <Cpu className="h-3.5 w-3.5 text-zinc-400" />}
           <span className="text-zinc-600 dark:text-zinc-400">
-            {status === null
-              ? 'Checking AI service…'
-              : llmLive
-                ? `Claude connected (${status.model})`
-                : status.llm
-                  ? 'Offline mode (Claude available)'
-                  : status.reachable
-                    ? 'Offline engine — no server credentials'
-                    : 'Offline engine — API server not running'}
+            {status === null ? (
+              'Checking AI service…'
+            ) : lockedByPaywall ? (
+              <>
+                Offline engine ·{' '}
+                <button type="button" className="font-medium text-brand-600 hover:underline" onClick={() => openUpgrade('Get the Claude-powered AI review with Pro.')}>
+                  Upgrade for Claude AI
+                </button>
+              </>
+            ) : llmLive ? (
+              `Claude connected (${status.model})`
+            ) : status.llm ? (
+              'Offline mode (Claude available)'
+            ) : status.reachable ? (
+              'Offline engine — no server credentials'
+            ) : (
+              'Offline engine — API server not running'
+            )}
           </span>
         </div>
         <label className="flex items-center gap-1.5 text-[11px] text-zinc-500">
