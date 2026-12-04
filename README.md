@@ -1,5 +1,8 @@
 <h1 align="center">Resume Studio</h1>
 
+> **© 2026 Rugved Korhale & Nikita Kaner. All rights reserved.** Source is shared for viewing only; please don't copy or reuse it without permission. Use the live demo freely. See [LICENSE](LICENSE).
+
+
 <p align="center">
   <b>Build a resume that gets past the ATS, with a live preview and an AI co-pilot.</b><br/>
   Split-screen editor · five templates · ATS scoring · job-description matching · vector PDF and DOCX export
